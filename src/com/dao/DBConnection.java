@@ -14,8 +14,8 @@ public class DBConnection {
 	public static Connection connect(){
 		Connection con=null;
 		try {
-			Class.forName("com.mysql.jdbc.Driver");
-			con = DriverManager.getConnection("jdbc:mysql://localhost:3306/mjbc01-2025", "root", "root");
+			Class.forName("com.mysql.cj.jdbc.Driver");
+			con = DriverManager.getConnection("jdbc:mysql://localhost:3306/mjbc01_2025?useSSL=false&serverTimezone=UTC", "root", "root");
 			return con;
 		} catch (ClassNotFoundException e) {
 			// TODO Auto-generated catch block
