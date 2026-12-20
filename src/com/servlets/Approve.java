@@ -2,8 +2,6 @@ package com.servlets;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.sql.Connection;
-
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
@@ -35,9 +33,8 @@ public class Approve extends HttpServlet {
 		PrintWriter pw=response.getWriter();
 		String fid=request.getParameter("fid");
 		String rid=request.getParameter("rid");
-		String sql="update request set requests='Approved' where fid='"+fid+"' and rid='"+rid+"' ";
-        int i=DBConnection.update(sql)	;
-        if( i>0)
+        boolean approved = DBConnection.approveRequest(fid, rid);
+        if(approved)
         {
         	pw.println("<script type=\"text/javascript\">");
         	pw.println("alert('Request Approved Successfully...');");

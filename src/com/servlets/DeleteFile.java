@@ -1,9 +1,6 @@
 package com.servlets;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Date;
 
 import javax.servlet.ServletException;
@@ -36,15 +33,14 @@ public class DeleteFile extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
 		String fid=request.getParameter("fid");
-		Connection con=DBConnection.connect();
 		try {
-			Statement st=con.createStatement();
-			int i=st.executeUpdate("delete from upload where fid='"+fid+"'");
+			boolean deleted = DBConnection.deleteFile(fid);
+			if (deleted) {
 			DBConnection.addActivity((String)request.getSession().getAttribute("email"), "Deleted file "+fid+" successfully", new Date().toLocaleString());
+			}
 			response.sendRedirect("ViewOwnFiles.jsp");
-		} catch (SQLException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+		} catch (RuntimeException e) {
+			throw new ServletException("Could not delete the file from MongoDB Atlas.", e);
 		}
 	}
 

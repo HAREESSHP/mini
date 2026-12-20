@@ -1,0 +1,9 @@
+.git
+.metadata
+.settings
+.vscode
+.env
+.env.*
+build
+**/*.class
+WebContent/WEB-INF/classes/

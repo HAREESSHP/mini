@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <%@page import="com.dao.DBConnection"%>
-<%@page import="java.sql.ResultSet"%>
+<%@page import="java.util.List"%>
+<%@page import="org.bson.Document"%>
 <html lang="en">
 
 <head>
@@ -123,9 +124,9 @@ body {
 
 <%
 String email=(String)request.getSession().getAttribute("email");
-ResultSet r=DBConnection.getMyRequestedFiles(email);
+List<Document> requestedFiles=DBConnection.getMyRequestedFiles(email);
 
-while(r.next())
+for(Document r : requestedFiles)
 {
 %>
 

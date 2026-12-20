@@ -1,0 +1,22 @@
+{
+  "java.project.sourcePaths": [
+    "src"
+  ],
+  "java.project.outputPath": "build/classes",
+  "java.project.referencedLibraries": [
+    "WebContent/WEB-INF/lib/gson-2.3.1.jar",
+    "WebContent/WEB-INF/lib/jsp-api.jar",
+    "WebContent/WEB-INF/lib/servlet-api.jar",
+    "WebContent/WEB-INF/lib/bson-4.11.3.jar",
+    "WebContent/WEB-INF/lib/mongodb-driver-core-4.11.3.jar",
+    "WebContent/WEB-INF/lib/mongodb-driver-sync-4.11.3.jar"
+  ],
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-1.8",
+      "path": "C:\\Program Files\\Java\\jdk1.8.0_112",
+      "default": true
+    }
+  ],
+  "java.configuration.updateBuildConfiguration": "automatic"
+}

@@ -2,11 +2,6 @@ package com.servlets;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Date;
 
 import javax.crypto.SecretKey;
@@ -17,6 +12,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
+
+import org.bson.Document;
 
 import com.dao.DBConnection;
 import com.dao.ImageEncrypt;
@@ -43,58 +40,29 @@ public class ViewData extends HttpServlet {
 		// TODO Auto-generated method stub
 		String iid=request.getParameter("fid");
 		String	file_key=request.getParameter("key");
-		byte[] image = null;
-		Connection con = null;
-		byte[] imgData = null;
-		byte[] key=null;
-		String ctype="";
-		Statement stmt = null;
-		String filename="";
-		ResultSet rs = null;
 		try {
-		
-			con = DBConnection.connect();
-			stmt = con.createStatement();
-			rs = stmt.executeQuery("select * from upload where fid="+iid+"  and filekey='"+file_key+"'");
-			System.out.println("select * from upload where fid="+iid+"  and filekey='"+file_key+"'");
-			if (rs.next()) {
-				System.out.println("ok");
-				image = rs.getBytes("data");
-				key=rs.getBytes("en_key");
-				filename=rs.getString("filename");
-				ctype=rs.getString("contenttype");
-				DBConnection.addActivity((String)request.getSession().getAttribute("email"), "Downloaded file "+filename+" successfully", new Date().toLocaleString());
-				//imgData = image.getBytes(1, (int) image.length());
-			} else {
-				
+			Document upload = DBConnection.getUpload(iid, file_key);
+			if (upload == null) {
+				response.sendError(HttpServletResponse.SC_NOT_FOUND, "File not found.");
+				return;
 			}
-			// display the image
-			response.setContentType(ctype);
-			//response.setHeader("Content-disposition", "attachment; filename="+ filename);
+			byte[] image = upload.get("data", byte[].class);
+			byte[] key = upload.get("en_key", byte[].class);
+			if (image == null || key == null) {
+				throw new ServletException("Stored file data or encryption key is missing.");
+			}
+			String filename = upload.getString("filename");
+			response.setContentType(upload.getString("contenttype"));
+			DBConnection.addActivity((String)request.getSession().getAttribute("email"), "Downloaded file "+filename+" successfully", new Date().toLocaleString());
 			SecretKey key2 = new SecretKeySpec(key, 0, key.length, "AES");
-			imgData=ImageEncrypt.decryptPdfFile(key2, image);
-			imgData=ImageEncrypt.encryptPdfFile(key2, image);
-			System.out.println(key2);
+			byte[] imgData = ImageEncrypt.encryptPdfFile(key2, ImageEncrypt.decryptPdfFile(key2, image));
 			OutputStream o = response.getOutputStream();
 			o.write(imgData);
 			o.flush();
 			o.close();
 		} catch (Exception e) {
-			e.printStackTrace();
-			/* out.println("Unable To Display image");
-			out.println("Image Display Error=" + e.getMessage());
-			 */return;
-		} 
-			try {
-				rs.close();
-				stmt.close();
-				con.close();
-			} catch (SQLException e) {
-				e.printStackTrace();
-			}
-			finally{
-				}
-			
+			throw new ServletException("Could not retrieve the file from MongoDB Atlas.", e);
+		}
 	}
 
 	/**

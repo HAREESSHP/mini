@@ -47,7 +47,7 @@ public class VerifyOTPServlet extends HttpServlet {
 	                int userOtp = Integer.parseInt(userOtpStr);
 
 	                if (userOtp == generatedOtp) {
-	                    // OTP matched — redirect to login page
+	                    // OTP matched - redirect to login page
 	                    response.sendRedirect("DataUserLogin.jsp");
 	                    return;
 	                }

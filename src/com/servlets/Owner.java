@@ -10,6 +10,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import org.bson.Document;
+
 import com.dao.DBConnection;
 
 
@@ -43,14 +45,11 @@ public class Owner extends HttpServlet {
 		PrintWriter o = response.getWriter();
 		String uid = request.getParameter("email");
 		String pwd = request.getParameter("password");
-		String sql = "select * from owner where email='"+uid+"' and password='"+pwd+"'";
-		boolean b = DBConnection.getData(sql);
+		Document owner = DBConnection.authenticate("owner", uid, pwd);
 		HttpSession session = request.getSession();
-		if(b == true){
+		if(owner != null){
 			session.setAttribute("email", uid);
-			sql = "select name from owner where email='"+uid+"'";
-			String name = DBConnection.getName(sql);
-			session.setAttribute("name", name);
+			session.setAttribute("name", owner.getString("name"));
 			response.sendRedirect("DataOwnerHome.jsp");
 		}else{
 			o.println("<script type=\"text/javascript\">");

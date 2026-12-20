@@ -51,9 +51,8 @@ public class OwnerReg extends HttpServlet {
 		ub.setAge(age);
 		ub.setGen(gen);
 		ub.setPass(pass);
-		String sql = "insert into owner values(?,?,?,?,?)";
-		int i = DBConnection.setOwner(sql, ub);
-		if(i > 0){
+		boolean registered = DBConnection.register("owner", ub);
+		if(registered){
 			o.println("<script type=\"text/javascript\">");
 			o.println("alert('CLIENT HAS Register Successfully...');");
 			o.println("window.location='DataOwnerLogin.jsp';</script>");

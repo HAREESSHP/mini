@@ -1,5 +1,4 @@
 <%@page import="com.dao.DBConnection"%>
-<%@page import="java.sql.ResultSet"%>
 <!DOCTYPE html>
 <html lang="en">
 <head>

@@ -1,0 +1,4 @@
+WebContent/WEB-INF/classes/
+.env
+.env.*
+!.env.example

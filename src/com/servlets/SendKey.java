@@ -1,9 +1,6 @@
 package com.servlets;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Date;
 
 import javax.servlet.ServletException;
@@ -39,15 +36,12 @@ public class SendKey extends HttpServlet {
 		String to=request.getParameter("to");
 		String from=(String)request.getSession().getAttribute("email");
 		String key=DBConnection.getkey(fid);
-		Connection con=DBConnection.connect();
 		try {
-			Statement st=con.createStatement();
-			int i=st.executeUpdate("insert into ukeys values(0,'"+from+"','"+to+"','"+fid+"','"+key+"')");
+			DBConnection.sendKey(from, to, fid, key);
 			DBConnection.addActivity((String)request.getSession().getAttribute("email"), "Sended key responce to "+to+" successfully", new Date().toLocaleString());
 			response.sendRedirect("SendKey.jsp");
-		} catch (SQLException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+		} catch (RuntimeException e) {
+			throw new ServletException("Could not share the file key with MongoDB Atlas.", e);
 		}
 	}
 

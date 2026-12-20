@@ -1,9 +1,6 @@
 package com.servlets;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -11,7 +8,6 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import java.sql.DriverManager;
 
 
 
@@ -54,14 +50,6 @@ public class FogeryAttack extends HttpServlet {
 		    return;
 		  }
 
-		/*  try (Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/DataintegrityBlockchain-2023", "root", "root"))){
-				    // Perform database operations
-				  } catch (SQLException e) {
-					  
-					  
-				  }*/
-		
-			  
 }
 	
 }

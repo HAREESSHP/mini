@@ -3,7 +3,8 @@
 <%@page import="com.dao.Encryption"%>
 <%@page import="java.util.Date"%>
 <%@page import="com.dao.DBConnection"%>
-<%@page import="java.sql.ResultSet"%>
+<%@page import="java.util.List"%>
+<%@page import="org.bson.Document"%>
 
 <html lang="en">
 
@@ -112,9 +113,9 @@ body {
 <%
     String content=request.getParameter("prehash");
     String content1=request.getParameter("currhash");																	
-    ResultSet r=DBConnection.getAllHash(content,content1);
+    List<Document> blocks=DBConnection.getAllHash(content,content1);
 
-    while(r.next())
+    for(Document r : blocks)
     {
 %>
 

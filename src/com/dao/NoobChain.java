@@ -43,7 +43,7 @@ public class NoobChain {
 			{
 				hash=b.hash;
 			}
-			DBConnection.addblock(b.previousHash, b.hash, b.data);
+			DBConnection.addBlock(b.previousHash, b.hash, b.data);
 		}
 		String h=Encryption.encrypt(hash);
 		return h;

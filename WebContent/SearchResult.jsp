@@ -2,7 +2,8 @@
 <%@page import="java.util.Date"%>
 <%@page import="java.util.StringTokenizer"%>
 <%@page import="com.dao.Encryption"%>
-<%@page import="java.sql.ResultSet"%>
+<%@page import="java.util.List"%>
+<%@page import="org.bson.Document"%>
 <%@page import="com.dao.DBConnection"%>
 
 <html lang="en">
@@ -118,9 +119,9 @@ String content=request.getParameter("content");
 DBConnection.addActivity((String)request.getSession().getAttribute("email"),
         "Searched for files", new Date().toLocaleString());
 
-ResultSet r=DBConnection.getAllFiles();
+List<Document> files=DBConnection.getAllFiles();
 
-while(r.next()) {
+for(Document r : files) {
     int i=0;
     String hash=Encryption.decrypt(r.getString("hash"));
     StringTokenizer st=new StringTokenizer(content," ,");

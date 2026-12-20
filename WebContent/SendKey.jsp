@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <%@page import="com.dao.DBConnection"%>
-<%@page import="java.sql.ResultSet"%>
+<%@page import="java.util.List"%>
+<%@page import="org.bson.Document"%>
 <html lang="en">
 
 <head>
@@ -130,8 +131,8 @@ footer {
 
 <%
 String email=(String)request.getSession().getAttribute("email");
-ResultSet r=DBConnection.getApprovedRequests(email);
-while(r.next())
+List<Document> requests=DBConnection.getApprovedRequests(email);
+for(Document r : requests)
 {
 %>
 

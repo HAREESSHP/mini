@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <%@page import="com.dao.DBConnection"%>
-<%@page import="java.sql.ResultSet"%>
+<%@page import="java.util.List"%>
+<%@page import="org.bson.Document"%>
 
 <html lang="en">
 
@@ -118,8 +119,8 @@ body {
                 <tbody>
 
 <%
-    ResultSet r=DBConnection.getBlocksInfo();
-    while(r.next())
+    List<Document> blocks=DBConnection.getBlocksInfo();
+    for(Document r : blocks)
     {
 %>
 

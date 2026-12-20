@@ -1,14 +1,11 @@
 package com.servlets;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
 import java.security.Key;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.util.Base64;
 import java.util.Date;
 
 import javax.crypto.KeyGenerator;
@@ -55,20 +52,18 @@ public class FileUpload extends HttpServlet {
 	 */
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
-		Connection conn = null; 
         InputStream inputStream = null;
         String filename;
         PrintWriter out=response.getWriter();
-        File file = null;
         String id=RandomeString.getID();
         Part filePart = request.getPart("file");
-        String ctype=filePart.getContentType();
+        String ctype=filePart != null ? filePart.getContentType() : null;
         String email=(String)request.getSession().getAttribute("email");
        		 
         filename=request.getParameter("filename");
        String content=request.getParameter("content");
        
-       if(filename==null || filename.isEmpty() || content.isEmpty() || content==null) {
+       if(filename==null || filename.isEmpty() || content==null || content.isEmpty()) {
     	   
     	System.out.println("fraud attack detected");
     	   
@@ -88,8 +83,8 @@ public class FileUpload extends HttpServlet {
        	     inputStream = filePart.getInputStream();
        	     ByteArrayOutputStream bs = new ByteArrayOutputStream();
 
-       	      int bytesRead = -1;
        	     byte[] buffer = new byte[BUFFER_SIZE];
+       	     int bytesRead;
        	     while ((bytesRead = inputStream.read(buffer)) != -1) 
        	     {
        	    	 	bs.write(buffer, 0, bytesRead);
@@ -108,29 +103,17 @@ public class FileUpload extends HttpServlet {
        	        
 
        	        byte[] encrypted = ImageEncrypt.encryptPdfFile(key, bs.toByteArray() );
-       	        System.out.println(encrypted);
+       	        System.out.println(Base64.getEncoder().encodeToString(encrypted));
        	        
-       	        String k=key.getEncoded().toString();
+       	        String k=Base64.getEncoder().encodeToString(key.getEncoded());
        	  // Generate Quad Merkle Hash Root (simulate for now)
-                String rootHash = QuadMerkleTree.generateRootHash(content); // You’ll create this class
+                String rootHash = QuadMerkleTree.generateRootHash(content); // Generate the file integrity root hash.
                 System.out.println("Generated Quad Merkle Root Hash: " + rootHash);
        	     
        	    	 String hash=NoobChain.getBlock(content);
-       	    	 	conn=DBConnection.connect();
-       	    	 	String sql="insert into upload values(?,?,?,?,?,?,?,?)";
-	            
-       	    	 	PreparedStatement statement = conn.prepareStatement(sql);
-       	    	    statement.setString(1, id);
-       	    	 	statement.setString(2, hash);
-       	    	 	statement.setString(3, email);
-       	    	 	statement.setString(4, filename);
-       	    	 	statement.setString(5, ctype);
-       	    	 	statement.setBytes(6, encrypted);
-       	    	 	statement.setString(7, k);
-       	    	 	statement.setBytes(8,keybit);
-       	    	 	int row = statement.executeUpdate();
-       	    	 	
-       	    	 	if (row > 0)
+				boolean saved = DBConnection.saveUpload(id, hash, email, filename, ctype, encrypted, k, keybit);
+
+				if (saved)
        	    	 	{
        	    	 		DBConnection.addActivity((String)request.getSession().getAttribute("email"), "Uploaded file "+filename+" successfully", new Date().toLocaleString());
        	    	 	//DBConnection.addActivity(cspid, email);
@@ -142,20 +125,16 @@ public class FileUpload extends HttpServlet {
        					out.println("alert('File Uploading Failed');");
        					out.println("window.location='UploadFile.jsp'</script>");
        	    	 	}
-       	     	} catch (SQLException ex)
-       	     	{
-       	     		ex.printStackTrace();
        	     	} catch (Exception e) {
-						// TODO Auto-generated catch block
-						e.printStackTrace();
+						throw new ServletException("Could not save uploaded file to MongoDB Atlas.", e);
 					} finally {
-       	     		if (conn != null) {
-       	     			try {
-       	     				conn.close();
-       	     				} catch (SQLException ex) {
-	                    ex.printStackTrace();
-	                }
-	            }
+						if (inputStream != null) {
+							try {
+								inputStream.close();
+							} catch (IOException e) {
+								throw new ServletException("Could not close uploaded file stream.", e);
+							}
+						}
        }    
    }
        

@@ -1,5 +1,6 @@
 <%@page import="com.dao.DBConnection"%>
-<%@page import="java.sql.ResultSet"%>
+<%@page import="java.util.List"%>
+<%@page import="org.bson.Document"%>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -111,9 +112,9 @@ footer {
 
             <%
             String email = (String)request.getSession().getAttribute("email");
-            ResultSet r = DBConnection.getMyFiles(email);
+            List<Document> files = DBConnection.getMyFiles(email);
 
-            while(r.next()) {
+            for(Document r : files) {
             %>
 
                 <tr>
@@ -128,7 +129,7 @@ footer {
                     </td>
 
                     <td>
-                        <a href="DeleteFile?fid=<%= r.getString("email") %>"
+                        <a href="DeleteFile?fid=<%= r.getString("fid") %>"
                            class="btn btn-action delete-btn">Delete</a>
                     </td>
                 </tr>

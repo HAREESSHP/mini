@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <%@page import="com.dao.DBConnection"%>
-<%@page import="java.sql.ResultSet"%>
+<%@page import="java.util.List"%>
+<%@page import="org.bson.Document"%>
 
 <html lang="en">
 <head>
@@ -122,8 +123,8 @@ tbody tr:hover {
 
       <tbody>
       <%
-        ResultSet r = DBConnection.getUserDetails();
-        while(r.next())
+        List<Document> users = DBConnection.getUserDetails();
+        for(Document r : users)
         {
       %>
         <tr>

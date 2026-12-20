@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <%@page import="com.dao.DBConnection"%>
-<%@page import="java.sql.ResultSet"%>
+<%@page import="java.util.List"%>
+<%@page import="org.bson.Document"%>
 
 <html lang="en">
 <head>
@@ -119,8 +120,8 @@ tbody tr:hover {
             <tbody>
 
             <%
-                ResultSet r = DBConnection.GetOwnerDetails();
-                while(r.next())
+                List<Document> owners = DBConnection.getOwnerDetails();
+                for(Document r : owners)
                 {
             %>
 
